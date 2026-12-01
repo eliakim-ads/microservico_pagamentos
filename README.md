@@ -704,3 +704,55 @@ A integração entre Pagamentos e Reservas foi implementada utilizando comunica�
 - Integração com o API Gateway ainda pendente.
 
 Esta atualização substitui as informações anteriores sobre o estágio da integração com Reservas e RabbitMQ. Os testes de regressão após a centralização da confirmação financeira permanecem em andamento.
+
+## 17. Sincronização entre Repositórios
+
+Durante o desenvolvimento do projeto, o código foi evoluído em dois repositórios distintos:
+* **Repositório Original (Desenvolvimento):** `https://github.com`
+* **Repositório de Integração (RabbitMQ e Reservas):** `https://github.com`
+
+Como o repositório de integração foi criado de forma independente (sem compartilhar o histórico de commits original), a unificação das bases de código na branch `main` foi realizada via Git utilizando a flag `--allow-unrelated-histories`.
+
+### Passo a passo realizado para unificação
+
+**1. Criação de uma branch intermediária no repositório original:**
+```bash
+git checkout main
+git pull origin main
+git checkout -b integracao-final
+```
+
+**2. Adição do repositório de integração como remote secundário:**
+```bash
+git remote add integracao https://github.com
+```
+
+**3. Importação e união dos históricos distintos:**
+```bash
+git pull integracao main --allow-unrelated-histories
+```
+
+**4. Resolução de conflitos priorizando a versão integrada e commit do merge:**
+```bash
+git checkout --theirs .
+git add .
+git commit -m "Merge com repositorio de integracao final"
+```
+
+**5. Atualização da branch `main` no repositório original:**
+```bash
+git push -u origin integracao-final
+git checkout main
+git merge integracao-final
+git push origin main
+```
+
+### Atualizações futuras
+
+Após a primeira unificação, os dois repositórios passam a compartilhar um histórico em comum. Caso seja necessário puxar novas atualizações do repositório de integração futuramente, basta executar:
+
+```bash
+git checkout main
+git pull integracao main
+git push origin main
+```
