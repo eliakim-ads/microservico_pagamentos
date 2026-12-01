@@ -594,7 +594,7 @@ Os identificadores e o horário acima são ilustrativos. Os valores reais são g
 É necessário ter Docker Desktop em execução. O exemplo abaixo cria um broker local e publica as portas somente na interface de loopback:
 
 ```bash
-docker run -d --name rabbitmq-pagamentos -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 -e RABBITMQ_DEFAULT_USER=pagamentos -e RABBITMQ_DEFAULT_PASS=SENHA_LOCAL_FORTE -v rabbitmq_pagamentos_data:/var/lib/rabbitmq rabbitmq:4-management
+docker run -d --name rabbitmq-pagamentos -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 -e RABBITMQ_DEFAULT_USER=pagamentos -e RABBITMQ_DEFAULT_PASS=@ -v rabbitmq_pagamentos_data:/var/lib/rabbitmq rabbitmq:4-management
 ```
 
 Defina no `.env` a variável `RABBITMQ_URL` com as credenciais escolhidas. Evite credenciais fixas no código-fonte. Para contêiner já criado, utilize `docker start rabbitmq-pagamentos` em vez de executar novamente `docker run`.
