@@ -45,6 +45,16 @@ export class PagamentoValidatorService {
         }
     }
 
+    // Valida se o pagamento pode ser aprovado
+    validarAprovacao(status: string): void {
+
+        // Somente pagamentos pendentes podem ser aprovados
+        if (status !== 'PENDENTE') {
+            throw new BadRequestException(
+                'Somente pagamentos com status PENDENTE podem ser aprovados.',
+            );
+        }
+    }
 
     // Valida se o pagamento pode ser cancelado sem estorno
     validarCancelamento(status: string): void {

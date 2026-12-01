@@ -1,6 +1,6 @@
 // O controller de fatura é responsável por receber as requisições HTTP relacionadas às faturas, como emissão e cancelamento.
 import { Body, Controller, Param, ParseUUIDPipe, Patch, Post, } from '@nestjs/common';
-import { IsUUID } from 'class-validator';
+import { IsUUID, IsOptional, IsNumber, IsPositive } from 'class-validator';
 import { FaturaService } from './fatura.service';
 
 // o import { ApiTags } from '@nestjs/swagger'; é usado para adicionar tags de documentação Swagger para o controller de faturas.
@@ -9,6 +9,11 @@ import { ApiTags, ApiBody, ApiParam, ApiResponse } from '@nestjs/swagger';
 class EmitirFaturaDto {
     @IsUUID()
     pagamento_id!: string;
+
+    @IsOptional()
+    @IsNumber({ maxDecimalPlaces: 2 })
+    @IsPositive()
+    valor_total_reserva?: number;
 }
 @ApiTags('Faturas')
 @Controller('faturas')
@@ -27,7 +32,7 @@ export class FaturaController {
                 pagamento_id: {
                     type: 'string',
                     format: 'uuid',
-                    description: 'ID do pagamento de SALDO aprovado',
+                    description: 'ID do pagamento aprovado do tipo TOTAL ou SALDO',
                     example: 'c747b217-051c-4148-9eb8-67d1d7ff6221',
                 },
                 valor_total_reserva: {
@@ -44,7 +49,7 @@ export class FaturaController {
     })
     @ApiResponse({
         status: 400,
-        description: 'Pagamento não é do tipo SALDO ou não está APROVADO.',
+        description: 'Pagamento não é do tipo TOTAL ou SALDO, ou não está APROVADO.',
     })
     @ApiResponse({
         status: 404,
@@ -54,25 +59,15 @@ export class FaturaController {
         status: 409,
         description: 'Já existe uma fatura para este pagamento.',
     })
-    async emitirFatura(
-        @Body('pagamento_id') pagamentoId: string,
-        @Body('valor_total_reserva') valorTotalReserva?: number,
-    ) {
-        return this.faturaService.emitirFatura(
-            pagamentoId,
-            valorTotalReserva,
-        );
-    }
+   async emitirFatura(@Body() dados: EmitirFaturaDto) {
+    return this.faturaService.emitirFatura(
+        dados.pagamento_id,
+        dados.valor_total_reserva,
+    );
+}
 
     // Cancela uma fatura emitida
     @Patch(':id/cancelar')
-    @ApiParam({
-        name: 'id',
-        description: 'UUID da fatura que será cancelada',
-        type: String,
-        format: 'uuid',
-        example: '11fdcea1-6c61-4ad0-b430-2f01be6ac51c',
-    })
     @ApiParam({
         name: 'id',
         description: 'UUID da fatura que será cancelada',

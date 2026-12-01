@@ -7,11 +7,11 @@ export class FaturaValidatorService {
   // Valida se o pagamento permite a emissão de fatura
   validarEmissao(tipo: string, status: string): void {
 
-    if (tipo !== 'SALDO') {
-      throw new BadRequestException(
-        'A fatura só pode ser emitida para pagamentos do tipo SALDO.',
-      );
-    }
+    if (!['TOTAL', 'SALDO'].includes(tipo)) {
+  	throw new BadRequestException(
+    	'A fatura só pode ser emitida para pagamentos dos tipos TOTAL ou SALDO.',
+  	);
+	}
 
     if (status !== 'APROVADO') {
       throw new BadRequestException(
